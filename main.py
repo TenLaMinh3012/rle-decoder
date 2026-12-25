@@ -1,17 +1,24 @@
-"""Fast run-length decoder: a3b2c1 -> aaabbc, read from stdin."""
-import re
+"""Fast run-length decoder v2: manual byte scan, no regex, bytes out."""
 import sys
 
-PAIR = re.compile(r"([a-z])(\d+)")
 
-
-def decode(data: str) -> str:
-    return "".join(ch * int(num) for ch, num in PAIR.findall(data))
+def decode(data: bytes) -> bytes:
+    out = []
+    i = 0
+    n = len(data)
+    while i < n:
+        ch = data[i : i + 1]
+        i += 1
+        num = 0
+        while i < n and 48 <= data[i] <= 57:
+            num = num * 10 + data[i] - 48
+            i += 1
+        out.append(ch * num)
+    return b"".join(out)
 
 
 def main() -> None:
-    data = sys.stdin.buffer.read().decode().strip()
-    sys.stdout.write(decode(data))
+    sys.stdout.buffer.write(decode(sys.stdin.buffer.read().strip()))
 
 
 if __name__ == "__main__":
